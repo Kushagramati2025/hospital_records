@@ -1,0 +1,388 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="3.5" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProductVersion>9.0.21022</ProductVersion>
+    <SchemaVersion>2.0</SchemaVersion>
+    <ProjectGuid>{00F13116-0D5F-4047-B75A-AE2814C46A29}</ProjectGuid>
+    <OutputType>WinExe</OutputType>
+    <StartupObject>HospitalRecords.My.MyApplication</StartupObject>
+    <RootNamespace>HospitalRecords</RootNamespace>
+    <AssemblyName>HospitalRecords</AssemblyName>
+    <FileAlignment>512</FileAlignment>
+    <MyType>WindowsForms</MyType>
+    <TargetFrameworkVersion>v3.5</TargetFrameworkVersion>
+    <OptionExplicit>On</OptionExplicit>
+    <OptionCompare>Binary</OptionCompare>
+    <OptionStrict>Off</OptionStrict>
+    <OptionInfer>On</OptionInfer>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <DefineDebug>true</DefineDebug>
+    <DefineTrace>true</DefineTrace>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DocumentationFile>HospitalRecords.xml</DocumentationFile>
+    <NoWarn>42016,41999,42017,42018,42019,42032,42036,42020,42021,42022</NoWarn>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+    <DefineDebug>false</DefineDebug>
+    <DefineTrace>true</DefineTrace>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DocumentationFile>HospitalRecords.xml</DocumentationFile>
+    <NoWarn>42016,41999,42017,42018,42019,42032,42036,42020,42021,42022</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="CrystalDecisions.CrystalReports.Engine, Version=10.5.3700.0, Culture=neutral, PublicKeyToken=692fbea5521e1304" />
+    <Reference Include="CrystalDecisions.Enterprise.Framework, Version=10.5.3700.0, Culture=neutral, PublicKeyToken=692fbea5521e1304" />
+    <Reference Include="CrystalDecisions.Enterprise.InfoStore, Version=10.5.3700.0, Culture=neutral, PublicKeyToken=692fbea5521e1304" />
+    <Reference Include="CrystalDecisions.ReportSource, Version=10.5.3700.0, Culture=neutral, PublicKeyToken=692fbea5521e1304" />
+    <Reference Include="CrystalDecisions.Shared, Version=10.5.3700.0, Culture=neutral, PublicKeyToken=692fbea5521e1304" />
+    <Reference Include="CrystalDecisions.Windows.Forms, Version=10.5.3700.0, Culture=neutral, PublicKeyToken=692fbea5521e1304" />
+    <Reference Include="MySql.Data, Version=6.4.4.0, Culture=neutral, PublicKeyToken=c5687fc88969c44d, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\..\..\..\..\..\..\Program Files\MySQL\MySQL Connector Net 6.4.4\Assemblies\v2.0\MySql.Data.dll</HintPath>
+    </Reference>
+    <Reference Include="System" />
+    <Reference Include="System.Configuration" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Deployment" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Web" />
+    <Reference Include="System.Web.Services, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\..\..\..\..\..\..\Windows\assembly\GAC_MSIL\System.Web.Services\2.0.0.0__b03f5f7f11d50a3a\System.Web.Services.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Xml" />
+    <Reference Include="System.Core">
+      <RequiredTargetFramework>3.5</RequiredTargetFramework>
+    </Reference>
+    <Reference Include="System.Xml.Linq">
+      <RequiredTargetFramework>3.5</RequiredTargetFramework>
+    </Reference>
+    <Reference Include="System.Data.DataSetExtensions">
+      <RequiredTargetFramework>3.5</RequiredTargetFramework>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <Import Include="Microsoft.VisualBasic" />
+    <Import Include="System" />
+    <Import Include="System.Collections" />
+    <Import Include="System.Collections.Generic" />
+    <Import Include="System.Data" />
+    <Import Include="System.Drawing" />
+    <Import Include="System.Diagnostics" />
+    <Import Include="System.Windows.Forms" />
+    <Import Include="System.Linq" />
+    <Import Include="System.Xml.Linq" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="connection\calendar\CalendarColumn.vb">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="connection\calendar\CalendarColumnTime.vb">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="connection\connection.vb" />
+    <Compile Include="connection\crud.vb" />
+    <Compile Include="connection\functions.vb" />
+    <Compile Include="connection\Patient.vb" />
+    <Compile Include="connection\select.vb" />
+    <Compile Include="connection\user.vb" />
+    <Compile Include="Form1.vb">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Form1.Designer.vb">
+      <DependentUpon>Form1.vb</DependentUpon>
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="frmStation.Designer.vb">
+      <DependentUpon>frmStation.vb</DependentUpon>
+    </Compile>
+    <Compile Include="frmStation.vb">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="modules\frmBilling.Designer.vb">
+      <DependentUpon>frmBilling.vb</DependentUpon>
+    </Compile>
+    <Compile Include="modules\frmBilling.vb">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="modules\frmBPrec.Designer.vb">
+      <DependentUpon>frmBPrec.vb</DependentUpon>
+    </Compile>
+    <Compile Include="modules\frmBPrec.vb">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="modules\frmDiagnosis.Designer.vb">
+      <DependentUpon>frmDiagnosis.vb</DependentUpon>
+    </Compile>
+    <Compile Include="modules\frmDiagnosis.vb">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="modules\frmDischargeSum.Designer.vb">
+      <DependentUpon>frmDischargeSum.vb</DependentUpon>
+    </Compile>
+    <Compile Include="modules\frmDischargeSum.vb">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="modules\frmInventory.Designer.vb">
+      <DependentUpon>frmInventory.vb</DependentUpon>
+    </Compile>
+    <Compile Include="modules\frmInventory.vb">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="modules\frmIVFmed.Designer.vb">
+      <DependentUpon>frmIVFmed.vb</DependentUpon>
+    </Compile>
+    <Compile Include="modules\frmIVFmed.vb">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="modules\frmListAdmitted.Designer.vb">
+      <DependentUpon>frmListAdmitted.vb</DependentUpon>
+    </Compile>
+    <Compile Include="modules\frmListAdmitted.vb">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="frm_Login.Designer.vb">
+      <DependentUpon>frm_Login.vb</DependentUpon>
+    </Compile>
+    <Compile Include="frm_Login.vb">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="functions\usable_function.vb" />
+    <Compile Include="modules\frmAddmitting.Designer.vb">
+      <DependentUpon>frmAddmitting.vb</DependentUpon>
+    </Compile>
+    <Compile Include="modules\frmAddmitting.vb">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="modules\frmEr.Designer.vb">
+      <DependentUpon>frmEr.vb</DependentUpon>
+    </Compile>
+    <Compile Include="modules\frmEr.vb">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="modules\frmListPatient.Designer.vb">
+      <DependentUpon>frmListPatient.vb</DependentUpon>
+    </Compile>
+    <Compile Include="modules\frmListPatient.vb">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="modules\frmListRoom.Designer.vb">
+      <DependentUpon>frmListRoom.vb</DependentUpon>
+    </Compile>
+    <Compile Include="modules\frmListRoom.vb">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="modules\frmNurseryDischarge.Designer.vb">
+      <DependentUpon>frmNurseryDischarge.vb</DependentUpon>
+    </Compile>
+    <Compile Include="modules\frmNurseryDischarge.vb">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="modules\frmNursesNotes.Designer.vb">
+      <DependentUpon>frmNursesNotes.vb</DependentUpon>
+    </Compile>
+    <Compile Include="modules\frmNursesNotes.vb">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="modules\frmPatient.Designer.vb">
+      <DependentUpon>frmPatient.vb</DependentUpon>
+    </Compile>
+    <Compile Include="modules\frmPatient.vb">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="modules\frmPhysician.Designer.vb">
+      <DependentUpon>frmPhysician.vb</DependentUpon>
+    </Compile>
+    <Compile Include="modules\frmPhysician.vb">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="modules\frmPRMmed.Designer.vb">
+      <DependentUpon>frmPRMmed.vb</DependentUpon>
+    </Compile>
+    <Compile Include="modules\frmPRMmed.vb">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="modules\frmRoom.Designer.vb">
+      <DependentUpon>frmRoom.vb</DependentUpon>
+    </Compile>
+    <Compile Include="modules\frmRoom.vb">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="modules\frmStation1.Designer.vb">
+      <DependentUpon>frmStation1.vb</DependentUpon>
+    </Compile>
+    <Compile Include="modules\frmStation1.vb">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="modules\user.designer.vb">
+      <DependentUpon>user.vb</DependentUpon>
+    </Compile>
+    <Compile Include="modules\user.vb">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="My Project\AssemblyInfo.vb" />
+    <Compile Include="My Project\Application.Designer.vb">
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Application.myapp</DependentUpon>
+    </Compile>
+    <Compile Include="My Project\Resources.Designer.vb">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Resources.resx</DependentUpon>
+    </Compile>
+    <Compile Include="My Project\Settings.Designer.vb">
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Settings.settings</DependentUpon>
+      <DesignTimeSharedInput>True</DesignTimeSharedInput>
+    </Compile>
+    <Compile Include="report\frmcencus.Designer.vb">
+      <DependentUpon>frmcencus.vb</DependentUpon>
+    </Compile>
+    <Compile Include="report\frmcencus.vb">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="report\frmPatienId.Designer.vb">
+      <DependentUpon>frmPatienId.vb</DependentUpon>
+    </Compile>
+    <Compile Include="report\frmPatienId.vb">
+      <SubType>Form</SubType>
+    </Compile>
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Form1.resx">
+      <DependentUpon>Form1.vb</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="frmStation.resx">
+      <DependentUpon>frmStation.vb</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="modules\frmBilling.resx">
+      <DependentUpon>frmBilling.vb</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="modules\frmBPrec.resx">
+      <DependentUpon>frmBPrec.vb</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="modules\frmDiagnosis.resx">
+      <DependentUpon>frmDiagnosis.vb</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="modules\frmDischargeSum.resx">
+      <DependentUpon>frmDischargeSum.vb</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="modules\frmInventory.resx">
+      <DependentUpon>frmInventory.vb</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="modules\frmIVFmed.resx">
+      <DependentUpon>frmIVFmed.vb</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="modules\frmListAdmitted.resx">
+      <DependentUpon>frmListAdmitted.vb</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="frm_Login.resx">
+      <DependentUpon>frm_Login.vb</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="modules\frmAddmitting.resx">
+      <DependentUpon>frmAddmitting.vb</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="modules\frmEr.resx">
+      <DependentUpon>frmEr.vb</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="modules\frmListPatient.resx">
+      <DependentUpon>frmListPatient.vb</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="modules\frmListRoom.resx">
+      <DependentUpon>frmListRoom.vb</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="modules\frmNurseryDischarge.resx">
+      <DependentUpon>frmNurseryDischarge.vb</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="modules\frmNursesNotes.resx">
+      <DependentUpon>frmNursesNotes.vb</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="modules\frmPatient.resx">
+      <DependentUpon>frmPatient.vb</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="modules\frmPhysician.resx">
+      <DependentUpon>frmPhysician.vb</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="modules\frmPRMmed.resx">
+      <DependentUpon>frmPRMmed.vb</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="modules\frmRoom.resx">
+      <DependentUpon>frmRoom.vb</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="modules\frmStation1.resx">
+      <DependentUpon>frmStation1.vb</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="modules\user.resx">
+      <DependentUpon>user.vb</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="My Project\Resources.resx">
+      <Generator>VbMyResourcesResXFileCodeGenerator</Generator>
+      <LastGenOutput>Resources.Designer.vb</LastGenOutput>
+      <CustomToolNamespace>My.Resources</CustomToolNamespace>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="report\frmcencus.resx">
+      <DependentUpon>frmcencus.vb</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="report\frmPatienId.resx">
+      <DependentUpon>frmPatienId.vb</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="My Project\Application.myapp">
+      <Generator>MyApplicationCodeGenerator</Generator>
+      <LastGenOutput>Application.Designer.vb</LastGenOutput>
+    </None>
+    <None Include="My Project\Settings.settings">
+      <Generator>SettingsSingleFileGenerator</Generator>
+      <CustomToolNamespace>My</CustomToolNamespace>
+      <LastGenOutput>Settings.Designer.vb</LastGenOutput>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="bin\Debug\img\logo1.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\Hospitalpodcast.png" />
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.VisualBasic.targets" />
+  <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
+       Other similar extension points exist, see Microsoft.Common.targets.
+  <Target Name="BeforeBuild">
+  </Target>
+  <Target Name="AfterBuild">
+  </Target>
+  -->
+</Project>

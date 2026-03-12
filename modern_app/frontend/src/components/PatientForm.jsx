@@ -1,0 +1,183 @@
+import { useState } from 'react';
+
+const PatientForm = ({ onClose, onSuccess }) => {
+    const [formData, setFormData] = useState({
+        FNAME: '', LNAME: '', MNAME: '',
+        PADD: '', TELNO: '', GENDER: 'Male',
+        DBIRTH: '', CIVILSTATUS: 'Single',
+        BIRTHPLACE: '', NATIONALITY: '',
+        RELIGION: '', OCCUPATION: '',
+        FATHER: '', FATHERADD: '', FATHERTEL: '',
+        MOTHER: '', MOTHERADD: '', MOTHERTEL: '',
+        SPOUSE: '', SPOUSEADD: '', SPOUSETEL: '',
+        HOPITALIZATIONPLAN: '', HEALTHINSURANCE: '',
+        PHILHEALTH: 0
+    });
+    const [loading, setLoading] = useState(false);
+    const [tab, setTab] = useState('basic');
+
+    const set = (field) => (e) => setFormData({ ...formData, [field]: e.target.value });
+
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+        setLoading(true);
+        try {
+            const res = await fetch('http://localhost:5000/api/patients', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(formData)
+            });
+            if (res.ok) onSuccess();
+            else { const d = await res.json(); alert('Failed: ' + d.error); }
+        } catch (err) {
+            alert('Cannot connect to server.');
+        }
+        setLoading(false);
+    };
+
+    const tabStyle = (t) => ({
+        padding: '7px 16px',
+        fontSize: '12px',
+        fontWeight: 600,
+        cursor: 'pointer',
+        border: 'none',
+        borderBottom: tab === t ? '2px solid var(--cyan)' : '2px solid transparent',
+        background: 'transparent',
+        color: tab === t ? 'var(--cyan-dark)' : 'var(--text-muted)',
+        transition: 'all .2s',
+    });
+
+    return (
+        <div className="form-overlay">
+            <div className="form-box" style={{ maxWidth: '720px' }}>
+                <div className="form-header">
+                    <div>
+                        <div className="form-title">👤 Patient Information</div>
+                        <div className="form-subtitle">Register a new patient into the system</div>
+                    </div>
+                    <button className="btn-icon-round" onClick={onClose} style={{ fontSize: '18px', border: 'none', background: 'transparent', cursor: 'pointer' }}>✕</button>
+                </div>
+
+                {/* Tabs */}
+                <div style={{ display: 'flex', borderBottom: '1px solid var(--border)', padding: '0 24px', background: '#FAFCFF' }}>
+                    <button style={tabStyle('basic')} onClick={() => setTab('basic')}>Basic Info</button>
+                    <button style={tabStyle('other')} onClick={() => setTab('other')}>Other Info</button>
+                    <button style={tabStyle('insurance')} onClick={() => setTab('insurance')}>Insurance</button>
+                </div>
+
+                <form onSubmit={handleSubmit}>
+                    <div className="form-body">
+
+                        {tab === 'basic' && (
+                            <div className="form-grid">
+                                <div className="form-group">
+                                    <label>First Name *</label>
+                                    <input required value={formData.FNAME} onChange={set('FNAME')} placeholder="Enter first name" />
+                                </div>
+                                <div className="form-group">
+                                    <label>Last Name *</label>
+                                    <input required value={formData.LNAME} onChange={set('LNAME')} placeholder="Enter last name" />
+                                </div>
+                                <div className="form-group">
+                                    <label>Middle Name</label>
+                                    <input value={formData.MNAME} onChange={set('MNAME')} placeholder="Enter middle name" />
+                                </div>
+                                <div className="form-group">
+                                    <label>Gender</label>
+                                    <select value={formData.GENDER} onChange={set('GENDER')}>
+                                        <option>Male</option>
+                                        <option>Female</option>
+                                    </select>
+                                </div>
+                                <div className="form-group">
+                                    <label>Date of Birth *</label>
+                                    <input type="date" required value={formData.DBIRTH} onChange={set('DBIRTH')} />
+                                </div>
+                                <div className="form-group">
+                                    <label>Civil Status</label>
+                                    <select value={formData.CIVILSTATUS} onChange={set('CIVILSTATUS')}>
+                                        <option>Single</option><option>Married</option>
+                                        <option>Widowed</option><option>Separated</option>
+                                    </select>
+                                </div>
+                                <div className="form-group full-width">
+                                    <label>Permanent Address *</label>
+                                    <input required value={formData.PADD} onChange={set('PADD')} placeholder="Enter complete address" />
+                                </div>
+                                <div className="form-group">
+                                    <label>Telephone No.</label>
+                                    <input value={formData.TELNO} onChange={set('TELNO')} placeholder="09XX-XXX-XXXX" />
+                                </div>
+                                <div className="form-group">
+                                    <label>Place of Birth</label>
+                                    <input value={formData.BIRTHPLACE} onChange={set('BIRTHPLACE')} />
+                                </div>
+                                <div className="form-group">
+                                    <label>Nationality</label>
+                                    <input value={formData.NATIONALITY} onChange={set('NATIONALITY')} defaultValue="Filipino" />
+                                </div>
+                                <div className="form-group">
+                                    <label>Religion</label>
+                                    <input value={formData.RELIGION} onChange={set('RELIGION')} />
+                                </div>
+                                <div className="form-group">
+                                    <label>Occupation</label>
+                                    <input value={formData.OCCUPATION} onChange={set('OCCUPATION')} />
+                                </div>
+                            </div>
+                        )}
+
+                        {tab === 'other' && (
+                            <div className="form-grid">
+                                <div className="form-group"><label>Father</label><input value={formData.FATHER} onChange={set('FATHER')} /></div>
+                                <div className="form-group"><label>Father's Address</label><input value={formData.FATHERADD} onChange={set('FATHERADD')} /></div>
+                                <div className="form-group"><label>Father's Tel</label><input value={formData.FATHERTEL} onChange={set('FATHERTEL')} /></div>
+                                <div className="form-group"><label>Mother</label><input value={formData.MOTHER} onChange={set('MOTHER')} /></div>
+                                <div className="form-group"><label>Mother's Address</label><input value={formData.MOTHERADD} onChange={set('MOTHERADD')} /></div>
+                                <div className="form-group"><label>Mother's Tel</label><input value={formData.MOTHERTEL} onChange={set('MOTHERTEL')} /></div>
+                                <div className="form-group"><label>Spouse</label><input value={formData.SPOUSE} onChange={set('SPOUSE')} /></div>
+                                <div className="form-group"><label>Spouse's Address</label><input value={formData.SPOUSEADD} onChange={set('SPOUSEADD')} /></div>
+                                <div className="form-group"><label>Spouse's Tel</label><input value={formData.SPOUSETEL} onChange={set('SPOUSETEL')} /></div>
+                            </div>
+                        )}
+
+                        {tab === 'insurance' && (
+                            <div className="form-grid">
+                                <div className="form-group full-width">
+                                    <label>Hospitalization Plan</label>
+                                    <input value={formData.HOPITALIZATIONPLAN} onChange={set('HOPITALIZATIONPLAN')} placeholder="Company/Industrial Name" />
+                                </div>
+                                <div className="form-group full-width">
+                                    <label>Health Insurance Name</label>
+                                    <input value={formData.HEALTHINSURANCE} onChange={set('HEALTHINSURANCE')} placeholder="Insurance company name" />
+                                </div>
+                                <div className="form-group">
+                                    <label>PhilHealth</label>
+                                    <select value={formData.PHILHEALTH} onChange={e => setFormData({ ...formData, PHILHEALTH: +e.target.value })}>
+                                        <option value={0}>No</option>
+                                        <option value={1}>Yes — PhilHealth Member</option>
+                                    </select>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+
+                    <div className="form-actions">
+                        <div style={{ display: 'flex', gap: '6px' }}>
+                            {tab !== 'basic' && <button type="button" className="btn" onClick={() => setTab(tab === 'insurance' ? 'other' : 'basic')}>← Back</button>}
+                            {tab !== 'insurance' && <button type="button" className="btn btn-teal" onClick={() => setTab(tab === 'basic' ? 'other' : 'insurance')}>Next →</button>}
+                        </div>
+                        <div style={{ display: 'flex', gap: '8px' }}>
+                            <button type="button" className="btn" onClick={onClose}>Cancel</button>
+                            <button type="submit" className="btn btn-teal" disabled={loading}>
+                                {loading ? '⏳ Saving...' : '💾 Save Patient'}
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    );
+};
+
+export default PatientForm;
