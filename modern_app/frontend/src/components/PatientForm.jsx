@@ -1,31 +1,48 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
-const PatientForm = ({ onClose, onSuccess }) => {
-    const [formData, setFormData] = useState({
-        FNAME: '', LNAME: '', MNAME: '',
-        PADD: '', TELNO: '', GENDER: 'Male',
-        DBIRTH: '', CIVILSTATUS: 'Single',
-        BIRTHPLACE: '', NATIONALITY: '',
-        RELIGION: '', OCCUPATION: '',
-        FATHER: '', FATHERADD: '', FATHERTEL: '',
-        MOTHER: '', MOTHERADD: '', MOTHERTEL: '',
-        SPOUSE: '', SPOUSEADD: '', SPOUSETEL: '',
-        HOPITALIZATIONPLAN: '', HEALTHINSURANCE: '',
-        PHILHEALTH: 0
+const PatientForm = ({ onClose, onSuccess, patient }) => {
+    const [formData, setFormData] = useState(() => {
+        if (patient) {
+            return {
+                ...patient,
+                DBIRTH: patient.DBIRTH ? new Date(patient.DBIRTH).toISOString().split('T')[0] : ''
+            };
+        }
+        return {
+            FNAME: '', LNAME: '', MNAME: '', PADD: '', TELNO: '', GENDER: 'Male', DBIRTH: '', CIVILSTATUS: 'Single', BIRTHPLACE: '', NATIONALITY: '', RELIGION: '', OCCUPATION: '', FATHER: '', FATHERADD: '', FATHERTEL: '', MOTHER: '', MOTHERADD: '', MOTHERTEL: '', SPOUSE: '', SPOUSEADD: '', SPOUSETEL: '', HOPITALIZATIONPLAN: '', HEALTHINSURANCE: '', PHILHEALTH: 0
+        };
     });
+    const [history, setHistory] = useState([]);
+    const [loadingHistory, setLoadingHistory] = useState(false);
     const [loading, setLoading] = useState(false);
     const [tab, setTab] = useState('basic');
 
     const set = (field) => (e) => setFormData({ ...formData, [field]: e.target.value });
 
+    useEffect(() => {
+        if (patient && tab === 'history') {
+            setLoadingHistory(true);
+            fetch(`http://localhost:5000/api/patients/${patient.CASENUM}/history`)
+                .then(r => r.json()).then(setHistory).finally(() => setLoadingHistory(false));
+        }
+    }, [patient, tab]);
+
     const handleSubmit = async (e) => {
         e.preventDefault();
         setLoading(true);
         try {
-            const res = await fetch('http://localhost:5000/api/patients', {
-                method: 'POST',
+            const url = patient ? `http://localhost:5000/api/patients/${patient.CASENUM}` : 'http://localhost:5000/api/patients';
+            const method = patient ? 'PUT' : 'POST';
+            
+            // Remove DB properties not in update schema
+            const payload = { ...formData };
+            delete payload.ADMITTED;
+            delete payload.DATEADDED;
+
+            const res = await fetch(url, {
+                method,
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(formData)
+                body: JSON.stringify(payload)
             });
             if (res.ok) onSuccess();
             else { const d = await res.json(); alert('Failed: ' + d.error); }
@@ -52,17 +69,18 @@ const PatientForm = ({ onClose, onSuccess }) => {
             <div className="form-box" style={{ maxWidth: '720px' }}>
                 <div className="form-header">
                     <div>
-                        <div className="form-title">👤 Patient Information</div>
-                        <div className="form-subtitle">Register a new patient into the system</div>
+                        <div className="form-title">👤 {patient ? 'Patient Profile' : 'Patient Information'}</div>
+                        <div className="form-subtitle">{patient ? `Case #: ${patient.CASENUM} - ${formData.FNAME} ${formData.LNAME}` : 'Register a new patient into the system'}</div>
                     </div>
                     <button className="btn-icon-round" onClick={onClose} style={{ fontSize: '18px', border: 'none', background: 'transparent', cursor: 'pointer' }}>✕</button>
                 </div>
 
                 {/* Tabs */}
                 <div style={{ display: 'flex', borderBottom: '1px solid var(--border)', padding: '0 24px', background: '#FAFCFF' }}>
-                    <button style={tabStyle('basic')} onClick={() => setTab('basic')}>Basic Info</button>
-                    <button style={tabStyle('other')} onClick={() => setTab('other')}>Other Info</button>
-                    <button style={tabStyle('insurance')} onClick={() => setTab('insurance')}>Insurance</button>
+                    <button style={tabStyle('basic')} type="button" onClick={() => setTab('basic')}>Basic Info</button>
+                    <button style={tabStyle('other')} type="button" onClick={() => setTab('other')}>Other Info</button>
+                    <button style={tabStyle('insurance')} type="button" onClick={() => setTab('insurance')}>Insurance</button>
+                    {patient && <button style={tabStyle('history')} type="button" onClick={() => setTab('history')}>History</button>}
                 </div>
 
                 <form onSubmit={handleSubmit}>
@@ -144,19 +162,42 @@ const PatientForm = ({ onClose, onSuccess }) => {
                         {tab === 'insurance' && (
                             <div className="form-grid">
                                 <div className="form-group full-width">
-                                    <label>Hospitalization Plan</label>
-                                    <input value={formData.HOPITALIZATIONPLAN} onChange={set('HOPITALIZATIONPLAN')} placeholder="Company/Industrial Name" />
+                                    <label>Hospitalization Plan (Company/Industrial Name)</label>
+                                    <input value={formData.HOPITALIZATIONPLAN || ''} onChange={set('HOPITALIZATIONPLAN')} />
                                 </div>
                                 <div className="form-group full-width">
                                     <label>Health Insurance Name</label>
-                                    <input value={formData.HEALTHINSURANCE} onChange={set('HEALTHINSURANCE')} placeholder="Insurance company name" />
+                                    <input value={formData.HEALTHINSURANCE || ''} onChange={set('HEALTHINSURANCE')} />
                                 </div>
                                 <div className="form-group">
-                                    <label>PhilHealth</label>
+                                    <label>PHIC (PhilHealth) Coverage</label>
                                     <select value={formData.PHILHEALTH} onChange={e => setFormData({ ...formData, PHILHEALTH: +e.target.value })}>
-                                        <option value={0}>No</option>
-                                        <option value={1}>Yes — PhilHealth Member</option>
+                                        <option value={0}>None / Private</option>
+                                        <option value={1}>PhilHealth Member</option>
+                                        <option value={2}>SSS</option>
+                                        <option value={3}>SSS Dependent</option>
+                                        <option value={4}>GSIS</option>
+                                        <option value={5}>GSIS Dependent</option>
                                     </select>
+                                </div>
+                            </div>
+                        )}
+
+                        {tab === 'history' && (
+                            <div className="form-grid" style={{ gridTemplateColumns: '1fr' }}>
+                                <div className="table-wrapper" style={{ margin: 0 }}>
+                                    <table>
+                                        <thead><tr><th>Admitting Diagnosis</th><th>Other Diagnosis</th><th>Final Diagnosis</th><th>Discharge Date</th></tr></thead>
+                                        <tbody>
+                                            {loadingHistory ? <tr><td colSpan="4">Loading...</td></tr>
+                                            : history.length === 0 ? <tr><td colSpan="4">No discharge history found.</td></tr>
+                                            : history.map((h, i) => (
+                                                <tr key={i}>
+                                                    <td>{h.ADMITTINGDIAGNOSIS}</td><td>{h.OTHERDIAGNOSIS}</td><td>{h.FINALDIAGNOSIS}</td><td>{h.DISCHARGEDDATE ? new Date(h.DISCHARGEDDATE).toLocaleDateString() : '—'}</td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
                                 </div>
                             </div>
                         )}
@@ -164,13 +205,14 @@ const PatientForm = ({ onClose, onSuccess }) => {
 
                     <div className="form-actions">
                         <div style={{ display: 'flex', gap: '6px' }}>
-                            {tab !== 'basic' && <button type="button" className="btn" onClick={() => setTab(tab === 'insurance' ? 'other' : 'basic')}>← Back</button>}
-                            {tab !== 'insurance' && <button type="button" className="btn btn-teal" onClick={() => setTab(tab === 'basic' ? 'other' : 'insurance')}>Next →</button>}
+                            {tab !== 'basic' && <button type="button" className="btn" onClick={() => setTab(tab === 'insurance' ? 'other' : tab === 'history' ? 'insurance' : 'basic')}>← Back</button>}
+                            {tab !== 'insurance' && tab !== 'history' && <button type="button" className="btn btn-teal" onClick={() => setTab(tab === 'basic' ? 'other' : 'insurance')}>Next →</button>}
+                            {patient && tab === 'insurance' && <button type="button" className="btn btn-teal" onClick={() => setTab('history')}>Next →</button>}
                         </div>
                         <div style={{ display: 'flex', gap: '8px' }}>
-                            <button type="button" className="btn" onClick={onClose}>Cancel</button>
+                            <button type="button" className="btn" onClick={onClose}>Close</button>
                             <button type="submit" className="btn btn-teal" disabled={loading}>
-                                {loading ? '⏳ Saving...' : '💾 Save Patient'}
+                                {loading ? '⏳ Saving...' : (patient ? '💾 Update Patient' : '💾 Save Patient')}
                             </button>
                         </div>
                     </div>

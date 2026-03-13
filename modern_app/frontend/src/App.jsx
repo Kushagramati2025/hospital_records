@@ -12,6 +12,8 @@ import Diagnosis from './pages/Diagnosis';
 import ManageUsers from './pages/ManageUsers';
 import Discharge from './pages/Discharge';
 import Report from './pages/Report';
+import Stations from './pages/Stations';
+import AuditLogs from './pages/AuditLogs';
 
 import './index.css';
 
@@ -140,12 +142,32 @@ const Billing = () => {
 
   const total = data.reduce((s, d) => s + parseFloat(d.TOTAL || 0), 0);
 
+  const exportCSV = () => {
+    if (data.length === 0) return alert('No billing data to export');
+    
+    let csvContent = "Bill ID,Case No.,Patient Name,Days,Medicine,Lab,Prof. Fee,Total\n";
+    data.forEach(d => {
+        csvContent += `${d.BILLINGID},${d.CASENUM},"${d.FNAME} ${d.LNAME}",${d.NUMDAYS},${parseFloat(d.MEDICINERF || 0).toFixed(2)},${parseFloat(d.LAB || 0).toFixed(2)},${parseFloat(d.PROFESSIONALFEE || 0).toFixed(2)},${parseFloat(d.TOTAL || 0).toFixed(2)}\n`;
+    });
+    
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement("a");
+    const url = URL.createObjectURL(blob);
+    link.setAttribute("href", url);
+    link.setAttribute("download", `Billing_Report_${new Date().toISOString().split('T')[0]}.csv`);
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
   return (
     <div>
       {msg && <div className={`alert ${msg.startsWith('✅') ? 'alert-success' : 'alert-error'}`}>{msg}</div>}
       <div className="action-bar">
         <button className="btn btn-teal" onClick={() => { setShowForm(true); setMsg(''); }}>＋ New Billing Entry</button>
         <button className="btn" onClick={load}>↻ Refresh</button>
+        <button className="btn btn-teal" style={{ background: '#0D9488' }} onClick={exportCSV}>📥 Export to CSV</button>
         <div style={{ marginLeft: 'auto', padding: '8px 16px', background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: '8px', fontSize: '12px' }}>
           Total Revenue: <strong style={{ color: 'var(--teal)' }}>₱{total.toLocaleString(undefined, { minimumFractionDigits: 2 })}</strong>
         </div>
@@ -235,6 +257,8 @@ function App() {
           <Route path="/discharge" element={<Discharge />} />
           <Route path="/manage-users" element={<ManageUsers />} />
           <Route path="/report" element={<Report />} />
+          <Route path="/stations" element={<Stations />} />
+          <Route path="/audit" element={<AuditLogs />} />
         </Route>
       </Routes>
     </Router>

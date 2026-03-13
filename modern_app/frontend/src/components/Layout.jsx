@@ -12,6 +12,8 @@ const navItems = [
     { name: 'Billing', path: '/billing', icon: '💰', roles: ['Administrator'] },
     { name: 'Manage Users', path: '/manage-users', icon: '👥', roles: ['Administrator'] },
     { name: 'Reports', path: '/report', icon: '📊', roles: ['Administrator'] },
+    { name: 'Stations', path: '/stations', icon: '🏥', roles: ['Administrator'] },
+    { name: 'Audit Logs', path: '/audit', icon: '📝', roles: ['Administrator'] },
 ];
 
 const Layout = ({ user, onLogout }) => {

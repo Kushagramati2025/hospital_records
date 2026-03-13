@@ -81,6 +81,7 @@ app.get('/api/patients', async (req, res) => {
 app.post('/api/patients', async (req, res) => {
     try {
         const [result] = await db.query('INSERT INTO tblpatient SET ?', [req.body]);
+        await db.query('INSERT INTO tblauditlog (USER_NAME, ACTION) VALUES (?, ?)', ['System', `Registered new patient: ${req.body.FNAME} ${req.body.LNAME}`]);
         res.json({ success: true, id: result.insertId });
     } catch (err) { res.status(500).json({ error: err.message }); }
 });
@@ -89,6 +90,19 @@ app.put('/api/patients/:id', async (req, res) => {
     try {
         await db.query('UPDATE tblpatient SET ? WHERE CASENUM=?', [req.body, req.params.id]);
         res.json({ success: true });
+    } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+app.get('/api/patients/:id/history', async (req, res) => {
+    try {
+        const [rows] = await db.query(`
+            SELECT a.ADMITTINGDIAGNOSIS, ds.OTHERDIAGNOSIS, ds.FINALDIAGNOSIS, ds.DISCHARGEDDATE
+            FROM tbladmitting a
+            LEFT JOIN tbldischargesummary ds ON a.ADMITTINGID = ds.ADMITTINGID
+            WHERE a.CASENUM = ?
+            ORDER BY a.DATEADMIT DESC
+        `, [req.params.id]);
+        res.json(rows);
     } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
@@ -121,6 +135,7 @@ app.post('/api/admitting', async (req, res) => {
         );
         await conn.query("UPDATE tblbed SET STATUS='NotAvailable' WHERE BEDID=?", [BEDID]);
         await conn.query('UPDATE tblpatient SET ADMITTED=1 WHERE CASENUM=?', [CASENUM]);
+        await conn.query('INSERT INTO tblauditlog (USER_NAME, ACTION) VALUES (?, ?)', ['System', `Admitted patient case #${CASENUM}`]);
         await conn.commit();
         res.json({ success: true });
     } catch (err) {
@@ -169,6 +184,22 @@ app.put('/api/rooms/:id', async (req, res) => {
         await db.query('UPDATE tblroom SET ? WHERE ROOMID=?', [req.body, req.params.id]);
         res.json({ success: true });
     } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+app.delete('/api/rooms/:id', async (req, res) => {
+    const conn = await db.getConnection();
+    try {
+        await conn.beginTransaction();
+        await conn.query('DELETE FROM tblbed WHERE ROOMID=?', [req.params.id]);
+        await conn.query('DELETE FROM tblroom WHERE ROOMID=?', [req.params.id]);
+        await conn.commit();
+        res.json({ success: true });
+    } catch (err) {
+        await conn.rollback();
+        res.status(500).json({ error: err.message });
+    } finally {
+        conn.release();
+    }
 });
 
 // ==========================================
@@ -287,6 +318,7 @@ app.post('/api/discharge', async (req, res) => {
                 await conn.query("UPDATE tblbed SET STATUS='Available' WHERE BEDID=?", [admit[0].BEDID]);
             }
         }
+        await conn.query('INSERT INTO tblauditlog (USER_NAME, ACTION) VALUES (?, ?)', ['System', `Discharged patient case #${req.body.CASENUM}`]);
         await conn.commit();
         res.json({ success: true });
     } catch (err) {
@@ -373,6 +405,48 @@ app.get('/api/report/discharged', async (req, res) => {
       ORDER BY ds.DISCHARGEDDATE DESC
     `);
         res.json(rows);
+    } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+// ==========================================
+// 13. STATIONS
+// ==========================================
+app.get('/api/stations', async (req, res) => {
+    try {
+        const [rows] = await db.query('SELECT * FROM tblstation ORDER BY STATION_NAME');
+        res.json(rows);
+    } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+app.post('/api/stations', async (req, res) => {
+    try {
+        const [result] = await db.query('INSERT INTO tblstation (STATION_NAME) VALUES (?)', [req.body.STATION_NAME]);
+        res.json({ success: true, id: result.insertId });
+    } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+app.delete('/api/stations/:id', async (req, res) => {
+    try {
+        await db.query('DELETE FROM tblstation WHERE STATIONID=?', [req.params.id]);
+        res.json({ success: true });
+    } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+// ==========================================
+// 14. AUDIT LOGS
+// ==========================================
+app.get('/api/audit', async (req, res) => {
+    try {
+        const [rows] = await db.query('SELECT * FROM tblauditlog ORDER BY TIMESTAMP DESC LIMIT 100');
+        res.json(rows);
+    } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+app.post('/api/audit', async (req, res) => {
+    const { USER_NAME, ACTION } = req.body;
+    try {
+        await db.query('INSERT INTO tblauditlog (USER_NAME, ACTION) VALUES (?, ?)', [USER_NAME, ACTION]);
+        res.json({ success: true });
     } catch (err) { res.status(500).json({ error: err.message }); }
 });
 

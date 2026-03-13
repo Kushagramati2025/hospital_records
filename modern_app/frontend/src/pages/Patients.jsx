@@ -5,6 +5,7 @@ const Patients = () => {
     const [patients, setPatients] = useState([]);
     const [loading, setLoading] = useState(true);
     const [showForm, setShowForm] = useState(false);
+    const [editingPatient, setEditingPatient] = useState(null);
     const [search, setSearch] = useState('');
 
     const loadPatients = () => {
@@ -39,12 +40,21 @@ const Patients = () => {
                 />
             )}
 
+            {editingPatient && (
+                <PatientForm
+                    patient={editingPatient}
+                    onClose={() => setEditingPatient(null)}
+                    onSuccess={() => { loadPatients(); setEditingPatient(null); }}
+                />
+            )}
+
             <div className="table-wrapper">
                 <table>
                     <thead>
                         <tr>
-                            <th>Case No.</th><th>First Name</th><th>Last Name</th><th>M.Name</th>
-                            <th>Gender</th><th>Date of Birth</th><th>Civil Status</th><th>Status</th>
+                            <th>Case No.</th><th>First Name</th><th>Last Name</th>
+                            <th>Gender</th><th>Date of Birth</th><th>Address</th><th>Contact</th><th>Status</th>
+                            <th>Action</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -57,14 +67,17 @@ const Patients = () => {
                                 <td><strong>{p.CASENUM}</strong></td>
                                 <td>{p.FNAME}</td>
                                 <td><strong>{p.LNAME}</strong></td>
-                                <td>{p.MNAME || '—'}</td>
                                 <td>{p.GENDER || '—'}</td>
                                 <td>{p.DBIRTH ? new Date(p.DBIRTH).toLocaleDateString() : '—'}</td>
-                                <td>{p.CIVILSTATUS || '—'}</td>
+                                <td style={{ maxWidth: '150px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={p.PADD}>{p.PADD || '—'}</td>
+                                <td>{p.TELNO || '—'}</td>
                                 <td>
                                     <span className={`badge ${p.ADMITTED ? 'badge-admitted' : 'badge-out'}`}>
                                         {p.ADMITTED ? 'Admitted' : 'Outpatient'}
                                     </span>
+                                </td>
+                                <td>
+                                    <button className="btn btn-sm" onClick={() => setEditingPatient(p)}>View / Edit</button>
                                 </td>
                             </tr>
                         ))}

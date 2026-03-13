@@ -5,6 +5,8 @@ const Report = () => {
     const [data, setData] = useState([]);
     const [loading, setLoading] = useState(false);
     const [search, setSearch] = useState('');
+    const [dateFrom, setDateFrom] = useState('');
+    const [dateTo, setDateTo] = useState('');
 
     const load = (m) => {
         setLoading(true); setMode(m); setSearch('');
@@ -16,8 +18,56 @@ const Report = () => {
 
     const filtered = data.filter(d => {
         const s = search.toLowerCase();
-        return `${d.FNAME} ${d.LNAME} ${d.CASENUM}`.toLowerCase().includes(s);
+        const matchesSearch = `${d.FNAME} ${d.LNAME} ${d.CASENUM}`.toLowerCase().includes(s);
+
+        let matchesDate = true;
+        if (dateFrom || dateTo) {
+            const recordDateStr = mode === 'admitted' ? d.DATEADMIT : d.DISCHARGEDDATE;
+            if (recordDateStr) {
+                // Ensure compare by whole dates, ignore time variations
+                const dDate = new Date(recordDateStr);
+                dDate.setHours(0, 0, 0, 0);
+                const recordTime = dDate.getTime();
+                
+                const fromTime = dateFrom ? new Date(dateFrom).setHours(0,0,0,0) : 0;
+                const toTime = dateTo ? new Date(dateTo).setHours(23,59,59,999) : Infinity;
+                
+                matchesDate = recordTime >= fromTime && recordTime <= toTime;
+            } else {
+                matchesDate = (!dateFrom && !dateTo);
+            }
+        }
+
+        return matchesSearch && matchesDate;
     });
+
+    const exportCSV = () => {
+        if (filtered.length === 0) return alert('No data to export');
+        
+        // Form CSV Header and Rows based on mode
+        let csvContent = "";
+        if (mode === 'admitted') {
+            csvContent += "Case No,First Name,Last Name,Gender,Date Admitted,Diagnosis,Doctor,Room\n";
+            filtered.forEach(d => {
+                csvContent += `${d.CASENUM},"${d.FNAME}","${d.LNAME}","${d.GENDER}","${new Date(d.DATEADMIT).toLocaleDateString()}","${d.ADMITTINGDIAGNOSIS}","${d.DOCNAME}","${d.RNAME}"\n`;
+            });
+        } else {
+            csvContent += "Case No,First Name,Last Name,Gender,Date Discharged,Final Diagnosis,ICD Code,Disposition,Result\n";
+            filtered.forEach(d => {
+                csvContent += `${d.CASENUM},"${d.FNAME}","${d.LNAME}","${d.GENDER}","${new Date(d.DISCHARGEDDATE).toLocaleDateString()}","${d.FINALDIAGNOSIS}","${d.ICD_RUVCODE}","${d.DISPOSISTION}","${d.RESULT}"\n`;
+            });
+        }
+        
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement("a");
+        const url = URL.createObjectURL(blob);
+        link.setAttribute("href", url);
+        link.setAttribute("download", `Hospital_Report_${mode}_${new Date().toISOString().split('T')[0]}.csv`);
+        link.style.visibility = 'hidden';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    };
 
     return (
         <div>
@@ -34,7 +84,17 @@ const Report = () => {
                     </label>
                 </div>
                 <button className="btn btn-sm" onClick={() => load(mode)}>↻ Refresh</button>
-                <div style={{ marginLeft: 'auto' }}>
+                <button className="btn btn-sm btn-teal" onClick={exportCSV}>📥 Export to CSV</button>
+                
+                <div style={{ display: 'flex', gap: '8px', alignItems: 'center', marginLeft: 'auto' }}>
+                    <label style={{ fontSize: '12px', fontWeight: 'bold', color: 'var(--text-muted)' }}>From:</label>
+                    <input type="date" className="search-input" style={{ width: '130px', padding: '6px' }} value={dateFrom} onChange={e => setDateFrom(e.target.value)} />
+                    
+                    <label style={{ fontSize: '12px', fontWeight: 'bold', color: 'var(--text-muted)' }}>To:</label>
+                    <input type="date" className="search-input" style={{ width: '130px', padding: '6px' }} value={dateTo} onChange={e => setDateTo(e.target.value)} />
+                </div>
+
+                <div>
                     <input className="search-input" placeholder="🔍 Search by name or case #..."
                         value={search} onChange={e => setSearch(e.target.value)} />
                 </div>

@@ -9,6 +9,8 @@ const Rooms = () => {
     const [form, setForm] = useState({ RNAME: '', RBEDNUM: '', DIAGNOSIS: '', STATION: '', DOCTOR: '', ROOMTYPE: 'Private', RPRICE: '' });
     const [saving, setSaving] = useState(false);
     const [msg, setMsg] = useState('');
+    const [search, setSearch] = useState('');
+    const [selectedId, setSelectedId] = useState(null);
 
     const load = () => {
         setLoading(true);
@@ -26,20 +28,63 @@ const Rooms = () => {
 
     const handleSave = async (e) => {
         e.preventDefault(); setSaving(true);
-        const res = await fetch('http://localhost:5000/api/rooms', {
-            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(form)
+        const method = selectedId ? 'PUT' : 'POST';
+        const url = selectedId ? `http://localhost:5000/api/rooms/${selectedId}` : 'http://localhost:5000/api/rooms';
+        
+        const res = await fetch(url, {
+            method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(form)
         });
-        if (res.ok) { setMsg('✅ Room saved!'); setShowForm(false); load(); }
+        if (res.ok) { setMsg('✅ Room saved!'); setShowForm(false); setSelectedId(null); load(); }
         else { const d = await res.json(); setMsg('❌ ' + d.error); }
         setSaving(false);
     };
 
+    const handleDelete = async () => {
+        if (!selectedId) return;
+        if (!confirm('Are you sure you want to delete this room? This will also delete its beds.')) return;
+        
+        await fetch(`http://localhost:5000/api/rooms/${selectedId}`, { method: 'DELETE' });
+        setMsg('✅ Room deleted!');
+        setSelectedId(null);
+        load();
+    };
+
+    const handleEdit = () => {
+        if (!selectedId) return;
+        const room = rooms.find(r => r.ROOMID === selectedId);
+        if (room) {
+            setForm({
+                RNAME: room.RNAME, RBEDNUM: room.RBEDNUM, DIAGNOSIS: room.DIAGNOSIS, 
+                STATION: room.STATION, DOCTOR: room.DOCTOR || '', ROOMTYPE: room.ROOMTYPE, RPRICE: room.RPRICE || 0
+            });
+            setShowForm(true);
+            setMsg('');
+        }
+    };
+
+    const filteredRooms = rooms.filter(r => 
+        search === '' || 
+        r.RNAME.toLowerCase().includes(search.toLowerCase()) || 
+        r.ROOMTYPE.toLowerCase().includes(search.toLowerCase()) ||
+        r.STATION.toString().includes(search) ||
+        r.DIAGNOSIS?.toLowerCase().includes(search.toLowerCase())
+    );
+
     return (
         <div>
             {msg && <div className={`alert ${msg.startsWith('✅') ? 'alert-success' : 'alert-error'}`}>{msg}</div>}
-            <div className="action-bar">
-                <button className="btn btn-teal" onClick={() => { setShowForm(true); setMsg(''); }}>＋ Add Room</button>
-                <button className="btn" onClick={load}>↻ Refresh</button>
+            
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                    <h2 style={{ fontSize: '24px', margin: 0, color: 'var(--text)' }}>Rooms / Wards</h2>
+                    <button className="btn btn-sm" style={{ padding: '4px 12px', fontSize: '13px' }} onClick={() => { setSelectedId(null); setForm({ RNAME: '', RBEDNUM: '', DIAGNOSIS: '', STATION: '', DOCTOR: '', ROOMTYPE: 'Private', RPRICE: '' }); setShowForm(true); setMsg(''); }}>＋ Add</button>
+                    <button className="btn btn-sm" onClick={load}>↻</button>
+                </div>
+                
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <label style={{ fontSize: '16px', fontWeight: 'bold' }}>Search ::</label>
+                    <input type="text" className="search-input" style={{ width: '250px' }} value={search} onChange={e => setSearch(e.target.value)} />
+                </div>
             </div>
 
             {showForm && (
@@ -87,34 +132,45 @@ const Rooms = () => {
                 </div>
             )}
 
-            <div className="table-wrapper" style={{ marginBottom: '20px' }}>
+            <div className="table-wrapper" style={{ marginBottom: '12px', maxHeight: '400px', overflowY: 'auto' }}>
                 <table>
-                    <thead>
-                        <tr><th>Room ID</th><th>Room Name</th><th>Type</th><th>Station</th><th>Beds</th><th>Available</th><th>Price/Day</th></tr>
+                    <thead style={{ position: 'sticky', top: 0, zIndex: 1, background: '#f8fafc' }}>
+                        <tr>
+                            <th style={{ textAlign: 'left' }}>Room Id</th>
+                            <th style={{ textAlign: 'left' }}>Room</th>
+                            <th style={{ textAlign: 'left' }}>Number of Beds</th>
+                            <th style={{ textAlign: 'left' }}>Diagnosis</th>
+                            <th style={{ textAlign: 'left' }}>Station</th>
+                            <th style={{ textAlign: 'left' }}>Type</th>
+                        </tr>
                     </thead>
                     <tbody>
-                        {loading ? <tr><td colSpan="7" className="loading-cell"><span className="spinner" />Loading...</td></tr>
-                            : rooms.map(r => (
-                                <tr key={r.ROOMID}>
-                                    <td>{r.ROOMID}</td>
-                                    <td><strong>{r.RNAME}</strong></td>
-                                    <td>
-                                        <span className="badge" style={{ background: r.ROOMTYPE === 'Ward' ? '#E0F2FE' : '#F3E8FF', color: r.ROOMTYPE === 'Ward' ? '#075985' : '#6B21A8' }}>
-                                            {r.ROOMTYPE}
-                                        </span>
-                                    </td>
-                                    <td>Station {r.STATION}</td>
-                                    <td>{r.RBEDNUM}</td>
-                                    <td>
-                                        <span style={{ fontWeight: 700, color: getAvail(r.ROOMID) > 0 ? '#059669' : '#DC2626' }}>
-                                            {getAvail(r.ROOMID)} / {r.RBEDNUM}
-                                        </span>
-                                    </td>
-                                    <td>₱{parseFloat(r.RPRICE || 0).toLocaleString()}</td>
+                        {loading ? <tr><td colSpan="6" className="loading-cell"><span className="spinner" />Loading...</td></tr>
+                            : filteredRooms.length === 0 ? <tr><td colSpan="6" className="loading-cell">No rooms found.</td></tr>
+                            : filteredRooms.map(r => (
+                                <tr key={r.ROOMID} 
+                                    style={{ 
+                                        cursor: 'pointer', 
+                                        background: selectedId === r.ROOMID ? '#0284c7' : 'transparent',
+                                        color: selectedId === r.ROOMID ? 'white' : 'inherit'
+                                    }}
+                                    onClick={() => setSelectedId(r.ROOMID)}>
+                                    <td style={{ borderBottom: '1px solid #e2e8f0', padding: '8px' }}>{r.ROOMID}</td>
+                                    <td style={{ borderBottom: '1px solid #e2e8f0', padding: '8px' }}>{r.RNAME}</td>
+                                    <td style={{ borderBottom: '1px solid #e2e8f0', padding: '8px' }}>{r.RBEDNUM}</td>
+                                    <td style={{ borderBottom: '1px solid #e2e8f0', padding: '8px' }}>{r.DIAGNOSIS || ''}</td>
+                                    <td style={{ borderBottom: '1px solid #e2e8f0', padding: '8px' }}>{r.STATION}</td>
+                                    <td style={{ borderBottom: '1px solid #e2e8f0', padding: '8px' }}>{r.ROOMTYPE}</td>
                                 </tr>
                             ))}
                     </tbody>
                 </table>
+            </div>
+            
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginBottom: '24px' }}>
+                <button className="btn" style={{ fontWeight: 'bold', padding: '6px 20px' }} onClick={handleEdit} disabled={!selectedId}>Edit</button>
+                <button className="btn" style={{ fontWeight: 'bold', padding: '6px 20px' }} onClick={handleDelete} disabled={!selectedId}>Delete</button>
+                <button className="btn" style={{ fontWeight: 'bold', padding: '6px 20px' }} onClick={() => setSelectedId(null)}>Close</button>
             </div>
 
             {/* Bed Grid */}
