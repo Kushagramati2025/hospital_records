@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI-Powered Software Development Life Cycle</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#06080f;--card:#0f1420;--surface:#161c2e;--cyan:#06b6d4;--teal:#14b8a6;--purple:#a78bfa;--pink:#f472b6;--amber:#fbbf24;--green:#34d399;--red:#f87171;--blue:#60a5fa;--orange:#fb923c;--text:#f1f5f9;--muted:#94a3b8;--dim:#64748b;--border:rgba(255,255,255,.07)}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);overflow:hidden;height:100vh;width:100vw}
+.deck{position:relative;width:100%;height:100%}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:50px 70px 80px;opacity:0;transform:scale(.97);transition:all .45s cubic-bezier(.4,0,.2,1);pointer-events:none;overflow-y:auto}
+.slide.active{opacity:1;transform:scale(1);pointer-events:all}
+.slide>*{position:relative;z-index:1}
+.bg-dots{background-image:radial-gradient(circle at 1px 1px,rgba(255,255,255,.025) 1px,transparent 0);background-size:32px 32px}
+.glow{position:absolute;border-radius:50%;filter:blur(100px);opacity:.1;pointer-events:none;z-index:0}
+.tag{display:inline-block;padding:5px 14px;border-radius:20px;font-size:10.5px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;margin-bottom:16px}
+.t-cy{background:rgba(6,182,212,.12);color:var(--cyan);border:1px solid rgba(6,182,212,.25)}
+.t-pu{background:rgba(167,139,250,.12);color:var(--purple);border:1px solid rgba(167,139,250,.25)}
+.t-te{background:rgba(20,184,166,.12);color:var(--teal);border:1px solid rgba(20,184,166,.25)}
+.t-pk{background:rgba(244,114,182,.12);color:var(--pink);border:1px solid rgba(244,114,182,.25)}
+.t-am{background:rgba(251,191,36,.12);color:var(--amber);border:1px solid rgba(251,191,36,.25)}
+.t-gr{background:rgba(52,211,153,.12);color:var(--green);border:1px solid rgba(52,211,153,.25)}
+.t-bl{background:rgba(96,165,250,.12);color:var(--blue);border:1px solid rgba(96,165,250,.25)}
+.t-or{background:rgba(251,146,60,.12);color:var(--orange);border:1px solid rgba(251,146,60,.25)}
+h1{font-size:48px;font-weight:900;line-height:1.12;letter-spacing:-1.5px;margin-bottom:14px}
+h2{font-size:36px;font-weight:800;line-height:1.18;letter-spacing:-1px;margin-bottom:10px}
+h3{font-size:17px;font-weight:700;margin-bottom:6px}
+.sub{font-size:16px;color:var(--muted);line-height:1.65;max-width:720px}
+.gc{background:linear-gradient(135deg,var(--cyan),var(--teal));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.gp{background:linear-gradient(135deg,var(--purple),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.ga{background:linear-gradient(135deg,var(--amber),var(--orange));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:18px;width:100%;max-width:1060px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;width:100%;max-width:1060px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;width:100%;max-width:1060px}
+.c{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px;transition:transform .3s,box-shadow .3s}
+.c:hover{transform:translateY(-3px);box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.ic{font-size:30px;margin-bottom:10px;display:block}
+.c p{font-size:12.5px;color:var(--muted);line-height:1.55;margin-top:4px}
+.cn{font-size:42px;font-weight:900;line-height:1}
+.tc{text-align:center}.w{width:100%;max-width:1060px}.mt{margin-top:16px}.mb{margin-bottom:10px}
+.cl{list-style:none;display:flex;flex-direction:column;gap:7px}
+.cl li{display:flex;align-items:flex-start;gap:9px;font-size:13px;line-height:1.5}
+.cl li::before{content:'✓';font-weight:800;flex-shrink:0}
+.cl-cy li::before{color:var(--cyan)}.cl-gr li::before{color:var(--green)}.cl-pu li::before{color:var(--purple)}.cl-am li::before{color:var(--amber)}.cl-pk li::before{color:var(--pink)}
+.tb{width:100%;border-collapse:collapse;font-size:12px;margin-top:10px}
+.tb th{text-align:left;padding:8px 12px;border-bottom:2px solid rgba(6,182,212,.25);color:var(--cyan);font-weight:700;font-size:10px;text-transform:uppercase;letter-spacing:.8px}
+.tb td{padding:8px 12px;border-bottom:1px solid var(--border)}
+.badge{display:inline-block;padding:2px 10px;border-radius:12px;font-size:10px;font-weight:700}
+.ai-glow{background:linear-gradient(135deg,rgba(167,139,250,.08),rgba(6,182,212,.08));border:1px solid rgba(167,139,250,.2)}
+.vs{display:flex;gap:16px;align-items:stretch}
+.vs>div{flex:1}
+.pn{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900;color:#fff;margin-bottom:10px}
+.nav{position:fixed;bottom:0;left:0;right:0;height:54px;background:rgba(6,8,15,.92);backdrop-filter:blur(14px);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 28px;z-index:100}
+.nb{padding:8px 20px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;font-weight:600;font-size:12px;font-family:inherit;transition:all .2s}
+.nb:hover{background:rgba(6,182,212,.12);border-color:var(--cyan)}.nb:disabled{opacity:.25;cursor:default}
+.nd{display:flex;gap:5px}.dot{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.12);cursor:pointer;transition:all .3s}.dot.a{background:var(--cyan);width:20px;border-radius:4px}
+.sc{font-size:11px;color:var(--dim);font-weight:600}
+@keyframes fl{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}.fl{animation:fl 3s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}.pulse{animation:pulse 2s ease-in-out infinite}
+.flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;margin:12px 0}
+.flow-i{padding:10px 16px;border-radius:10px;font-weight:600;font-size:11.5px;text-align:center;min-width:100px}
+.flow-a{color:var(--dim);font-size:16px;flex-shrink:0}
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+<!-- SLIDE 1: TITLE -->
+<div class="slide bg-dots active" data-i="0">
+  <div class="glow" style="width:500px;height:500px;background:var(--purple);top:-150px;right:-100px"></div>
+  <div class="glow" style="width:400px;height:400px;background:var(--cyan);bottom:-100px;left:-80px"></div>
+  <div class="tc">
+    <span class="tag t-pu">The Future of Software Engineering</span>
+    <h1>AI-Powered<br><span class="gp">Software Development</span><br><span class="gc">Life Cycle</span></h1>
+    <p class="sub">How AI models are transforming every phase of the SDLC — from requirements gathering and documentation to development, testing, and performance optimization.</p>
+    <div style="margin-top:32px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+      <div style="padding:10px 18px;background:var(--card);border:1px solid var(--border);border-radius:10px;font-size:11px">🤖 <strong>AI-Assisted</strong> Development</div>
+      <div style="padding:10px 18px;background:var(--card);border:1px solid var(--border);border-radius:10px;font-size:11px">📝 <strong>Auto-Generated</strong> Documentation</div>
+      <div style="padding:10px 18px;background:var(--card);border:1px solid var(--border);border-radius:10px;font-size:11px">🧪 <strong>Intelligent</strong> Testing</div>
+      <div style="padding:10px 18px;background:var(--card);border:1px solid var(--border);border-radius:10px;font-size:11px">⚡ <strong>Automated</strong> Analysis</div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 2: TRADITIONAL vs AI-POWERED -->
+<div class="slide bg-dots" data-i="1">
+  <div class="glow" style="width:500px;height:500px;background:var(--cyan);top:-100px;left:-100px"></div>
+  <div class="w">
+    <span class="tag t-cy">The Shift</span>
+    <h2>Traditional vs <span class="gc">AI-Powered</span> SDLC</h2>
+    <p class="sub mb">AI doesn't replace the SDLC — it supercharges every phase.</p>
+    <div class="g2 mt">
+      <div class="c" style="border-top:3px solid var(--red)">
+        <h3 style="color:var(--red)">❌ Traditional Approach</h3>
+        <ul class="cl" style="margin-top:10px">
+          <li style="color:var(--muted)">Manually write SRS, TDD from scratch (weeks)</li>
+          <li style="color:var(--muted)">Design test cases one by one (days)</li>
+          <li style="color:var(--muted)">Impact analysis through meetings and guesswork</li>
+          <li style="color:var(--muted)">Performance plans based on generic templates</li>
+          <li style="color:var(--muted)">Code written line by line without smart suggestions</li>
+          <li style="color:var(--muted)">Review cycles take days for each document</li>
+        </ul>
+      </div>
+      <div class="c ai-glow" style="border-top:3px solid var(--green)">
+        <h3 style="color:var(--green)">✅ AI-Powered Approach</h3>
+        <ul class="cl cl-gr" style="margin-top:10px">
+          <li>AI analyzes codebase and generates SRS, TDD (minutes)</li>
+          <li>AI generates 100+ test cases across all categories</li>
+          <li>AI performs deep impact analysis across every file</li>
+          <li>AI creates project-specific performance test scripts</li>
+          <li>AI assists in coding with context-aware suggestions</li>
+          <li>Documents are comprehensive from first draft</li>
+        </ul>
+      </div>
+    </div>
+    <div class="c mt w tc" style="background:linear-gradient(135deg,rgba(167,139,250,.05),rgba(6,182,212,.05));border:1px solid rgba(167,139,250,.15)">
+      <p style="font-size:14px"><strong style="color:var(--purple)">Key Insight:</strong> AI reduces documentation effort by <strong style="color:var(--cyan)">~80%</strong> while increasing coverage and consistency.</p>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 3: THE AI-POWERED SDLC WORKFLOW -->
+<div class="slide bg-dots" data-i="2">
+  <div class="glow" style="width:500px;height:500px;background:var(--purple);bottom:-100px;right:-100px"></div>
+  <div class="w tc">
+    <span class="tag t-pu">Our Workflow</span>
+    <h2>The AI-Powered <span class="gp">Development Cycle</span></h2>
+    <p class="sub" style="margin:0 auto 20px">We integrate AI at every stage — the human engineers direct, and AI accelerates.</p>
+    <div class="flow" style="margin:20px 0">
+      <div class="flow-i" style="background:rgba(96,165,250,.1);border:1px solid rgba(96,165,250,.3);color:var(--blue)">🤖 AI Analyzes<br>Codebase</div>
+      <span class="flow-a">→</span>
+      <div class="flow-i" style="background:rgba(167,139,250,.1);border:1px solid rgba(167,139,250,.3);color:var(--purple)">📝 Generates<br>Documentation</div>
+      <span class="flow-a">→</span>
+      <div class="flow-i" style="background:rgba(6,182,212,.1);border:1px solid rgba(6,182,212,.3);color:var(--cyan)">💻 Assists<br>Development</div>
+      <span class="flow-a">→</span>
+      <div class="flow-i" style="background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.3);color:var(--green)">🧪 Creates<br>Test Cases</div>
+      <span class="flow-a">→</span>
+      <div class="flow-i" style="background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.3);color:var(--amber)">🔄 Impact<br>Analysis</div>
+      <span class="flow-a">→</span>
+      <div class="flow-i" style="background:rgba(244,114,182,.1);border:1px solid rgba(244,114,182,.3);color:var(--pink)">⚡ Performance<br>Planning</div>
+    </div>
+    <div class="g3 mt">
+      <div class="c tc">
+        <span style="font-size:28px">👨‍💻</span>
+        <h3 style="margin-top:8px">Human Role</h3>
+        <p>Define goals, review outputs, make decisions, provide domain expertise.</p>
+      </div>
+      <div class="c tc ai-glow">
+        <span style="font-size:28px">🤖</span>
+        <h3 style="margin-top:8px">AI Role</h3>
+        <p>Analyze code, generate documents, identify risks, create test cases, write scripts.</p>
+      </div>
+      <div class="c tc">
+        <span style="font-size:28px">🤝</span>
+        <h3 style="margin-top:8px">Collaboration</h3>
+        <p>Human directs, AI executes. Human reviews, AI refines. Best of both worlds.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 4: STEP 1 — AI GENERATES SRS -->
+<div class="slide bg-dots" data-i="3">
+  <div class="glow" style="width:500px;height:500px;background:var(--blue);top:-100px;left:-100px"></div>
+  <div class="w">
+    <div class="pn" style="background:linear-gradient(135deg,var(--blue),var(--purple))">1</div>
+    <span class="tag t-bl">Step 1 — Requirements</span>
+    <h2>📋 AI Generates the <span class="gc">SRS Document</span></h2>
+    <p class="sub mb">AI reads the existing codebase, database schema, and UI components — then produces a complete Software Requirements Specification.</p>
+    <div class="g2 mt">
+      <div class="c">
+        <h3>🤖 What AI Does</h3>
+        <ul class="cl cl-pu" style="margin-top:8px">
+          <li>Scans all source files, DB schema, and API routes</li>
+          <li>Reverse-engineers functional requirements from code</li>
+          <li>Identifies user personas from UI components</li>
+          <li>Generates user stories with acceptance criteria</li>
+          <li>Infers non-functional requirements (performance, security)</li>
+          <li>Creates prioritized feature lists (P0/P1/P2)</li>
+        </ul>
+      </div>
+      <div class="c">
+        <h3>📄 SRS Contents Generated</h3>
+        <table class="tb">
+          <tr><td>📌</td><td>Project Overview & Problem Statement</td></tr>
+          <tr><td>👥</td><td>Stakeholders & User Personas</td></tr>
+          <tr><td>✅</td><td>50+ Functional Requirements</td></tr>
+          <tr><td>⚡</td><td>Non-Functional Requirements (NFRs)</td></tr>
+          <tr><td>📖</td><td>26+ User Stories with Gherkin Criteria</td></tr>
+          <tr><td>🎯</td><td>Success Metrics & Constraints</td></tr>
+        </table>
+        <div style="margin-top:12px;padding:8px 12px;border-radius:8px;background:rgba(96,165,250,.08);border:1px solid rgba(96,165,250,.2);font-size:11px;color:var(--blue)">
+          ⏱️ Time: <strong>~15 minutes</strong> vs 2-3 weeks manually
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 5: STEP 2 — AI GENERATES TDD -->
+<div class="slide bg-dots" data-i="4">
+  <div class="glow" style="width:500px;height:500px;background:var(--purple);top:-100px;right:-100px"></div>
+  <div class="w">
+    <div class="pn" style="background:linear-gradient(135deg,var(--purple),var(--pink))">2</div>
+    <span class="tag t-pu">Step 2 — Design</span>
+    <h2>📝 AI Creates the <span class="gp">Technical Design Document</span></h2>
+    <p class="sub mb">AI architects the entire system by analyzing the actual code structure, database design, and API patterns.</p>
+    <div class="g3 mt">
+      <div class="c tc"><span class="ic">🏛️</span><h3>Architecture</h3><p>AI maps the 3-tier architecture, identifies all components, and documents data flow between layers.</p></div>
+      <div class="c tc"><span class="ic">🗄️</span><h3>Database Design</h3><p>AI reads the schema, documents all tables, relationships, indexes, and generates ER diagrams.</p></div>
+      <div class="c tc"><span class="ic">🔌</span><h3>API Design</h3><p>AI catalogs every endpoint with request/response examples, documenting the complete API surface area.</p></div>
+      <div class="c tc"><span class="ic">🔒</span><h3>Security Review</h3><p>AI identifies auth mechanisms, encryption, vulnerabilities, and recommends improvements.</p></div>
+      <div class="c tc"><span class="ic">📈</span><h3>Scalability Plan</h3><p>AI evaluates current limits and designs a scaling roadmap (vertical → horizontal → cloud-native).</p></div>
+      <div class="c tc"><span class="ic">🚀</span><h3>Deployment Plan</h3><p>AI recommends deployment topology, process managers, reverse proxy, and monitoring setup.</p></div>
+    </div>
+    <div class="c mt w tc" style="background:linear-gradient(135deg,rgba(167,139,250,.05),rgba(244,114,182,.05))">
+      <p style="font-size:13px"><strong style="color:var(--purple)">Result:</strong> A blueprint so detailed that a <strong>new engineer can understand and build the system</strong> from this document alone.</p>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 6: STEP 3 — AI-ASSISTED DEVELOPMENT -->
+<div class="slide bg-dots" data-i="5">
+  <div class="glow" style="width:500px;height:500px;background:var(--cyan);bottom:-100px;left:-100px"></div>
+  <div class="w">
+    <div class="pn" style="background:linear-gradient(135deg,var(--cyan),var(--teal))">3</div>
+    <span class="tag t-cy">Step 3 — Development</span>
+    <h2>💻 AI-Assisted <span class="gc">Development</span></h2>
+    <p class="sub mb">AI acts as a pair programmer — understanding the full codebase context to write, refactor, and debug code.</p>
+    <div class="g2 mt">
+      <div class="c">
+        <h3>🤖 AI Capabilities in Coding</h3>
+        <ul class="cl cl-cy" style="margin-top:8px">
+          <li>Generate full components with proper state management</li>
+          <li>Write API routes with validation and error handling</li>
+          <li>Create database queries with proper JOINs</li>
+          <li>Implement transaction safety for critical operations</li>
+          <li>Build multi-step form wizards with navigation</li>
+          <li>Debug issues by analyzing error traces</li>
+          <li>Refactor monolithic code into modular architecture</li>
+        </ul>
+      </div>
+      <div class="c">
+        <h3>Real Examples of AI-Built Features</h3>
+        <table class="tb">
+          <tr><td>🏗️</td><td>Full CRUD modules</td><td>Frontend + Backend</td></tr>
+          <tr><td>🔄</td><td>Multi-step wizard forms</td><td>4-step + validation</td></tr>
+          <tr><td>💰</td><td>Billing calculator</td><td>Auto-total + CSV export</td></tr>
+          <tr><td>📊</td><td>Dashboard with live stats</td><td>Real-time aggregation</td></tr>
+          <tr><td>🔐</td><td>Auth system</td><td>Login + role-based nav</td></tr>
+          <tr><td>📝</td><td>Audit logging</td><td>Automatic action tracking</td></tr>
+          <tr><td>🔍</td><td>Search & filtering</td><td>Real-time client-side</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 7: STEP 4 — AI GENERATES TEST CASES -->
+<div class="slide bg-dots" data-i="6">
+  <div class="glow" style="width:500px;height:500px;background:var(--green);top:-100px;right:-100px"></div>
+  <div class="w">
+    <div class="pn" style="background:linear-gradient(135deg,var(--green),var(--teal))">4</div>
+    <span class="tag t-gr">Step 4 — Testing</span>
+    <h2>🧪 AI Generates <span class="gc">Comprehensive Test Cases</span></h2>
+    <p class="sub mb">AI reads every route handler, every component, and every database operation — then generates exhaustive test cases humans might miss.</p>
+    <div class="g4 mt">
+      <div class="c tc"><div class="cn" style="color:var(--cyan)">118</div><p><strong>Test Cases</strong> Generated</p></div>
+      <div class="c tc"><div class="cn" style="color:var(--green)">5</div><p><strong>Categories</strong> Covered</p></div>
+      <div class="c tc"><div class="cn" style="color:var(--amber)">13</div><p><strong>Modules</strong> Analyzed</p></div>
+      <div class="c tc"><div class="cn" style="color:var(--red)">6</div><p><strong>Risks</strong> Discovered</p></div>
+    </div>
+    <div class="g2 mt">
+      <div class="c">
+        <h3>Test Categories AI Covers</h3>
+        <ul class="cl cl-gr" style="margin-top:8px">
+          <li><strong>Functional:</strong> Does the feature work correctly?</li>
+          <li><strong>Negative:</strong> Bad input, missing fields, invalid data</li>
+          <li><strong>Edge Cases:</strong> Empty results, special characters, overflow</li>
+          <li><strong>Boundary:</strong> Min/max values, date limits</li>
+          <li><strong>Integration:</strong> Cross-module data flow, cascading effects</li>
+        </ul>
+      </div>
+      <div class="c">
+        <h3>🔥 AI Found Hidden Risks</h3>
+        <p style="margin-top:8px;font-size:12px;color:var(--red)">Risks humans often miss but AI catches by tracing every code path:</p>
+        <ul class="cl" style="margin-top:6px">
+          <li style="color:var(--red)">Race conditions in concurrent operations</li>
+          <li style="color:var(--red)">Missing validation on critical business rules</li>
+          <li style="color:var(--red)">Cascade delete orphaning related records</li>
+          <li style="color:var(--red)">Duplicate submissions without guards</li>
+          <li style="color:var(--amber)">Transaction rollback edge cases</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 8: STEP 5 — AI PERFORMS CHANGE IMPACT ANALYSIS -->
+<div class="slide bg-dots" data-i="7">
+  <div class="glow" style="width:500px;height:500px;background:var(--pink);bottom:-100px;left:-100px"></div>
+  <div class="w">
+    <div class="pn" style="background:linear-gradient(135deg,var(--pink),var(--purple))">5</div>
+    <span class="tag t-pk">Step 5 — Impact Analysis</span>
+    <h2>🔄 AI Performs <span class="gp">Change Impact Analysis</span></h2>
+    <p class="sub mb">Before making a major change, AI traces every dependency, every affected file, and every risk — then proposes a safe migration strategy.</p>
+    <div class="g3 mt">
+      <div class="c tc"><span class="ic">📁</span><h3>File-Level Impact</h3><p>AI traces which files are affected, how many lines change, and what modules are impacted.</p></div>
+      <div class="c tc"><span class="ic">🗄️</span><h3>Database Impact</h3><p>Schema changes, migration scripts, backward compatibility with legacy systems.</p></div>
+      <div class="c tc"><span class="ic">🔌</span><h3>API Impact</h3><p>Breaking vs non-breaking changes, header modifications, response schema changes.</p></div>
+    </div>
+    <div class="g2 mt">
+      <div class="c">
+        <h3>What AI Analyzes</h3>
+        <ul class="cl cl-pk" style="margin-top:8px">
+          <li>Every module affected by the proposed change</li>
+          <li>Database schema modifications needed</li>
+          <li>API contract changes (breaking or not)</li>
+          <li>UI components that need updates</li>
+          <li>Security implications of the change</li>
+          <li>Backward compatibility with existing clients</li>
+        </ul>
+      </div>
+      <div class="c">
+        <h3>AI-Generated Migration Strategy</h3>
+        <div style="display:flex;flex-direction:column;gap:5px;margin-top:8px">
+          <div style="padding:7px 12px;border-radius:6px;background:rgba(244,114,182,.08);border:1px solid rgba(244,114,182,.15);font-size:11.5px"><strong>Phase 1:</strong> Add new components alongside existing ones</div>
+          <div style="padding:7px 12px;border-radius:6px;background:rgba(167,139,250,.08);border:1px solid rgba(167,139,250,.15);font-size:11.5px"><strong>Phase 2:</strong> Dual-verify period (old + new running together)</div>
+          <div style="padding:7px 12px;border-radius:6px;background:rgba(6,182,212,.08);border:1px solid rgba(6,182,212,.15);font-size:11.5px"><strong>Phase 3:</strong> Gradual migration of consumers</div>
+          <div style="padding:7px 12px;border-radius:6px;background:rgba(52,211,153,.08);border:1px solid rgba(52,211,153,.15);font-size:11.5px"><strong>Phase 4:</strong> Remove legacy code after verification</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 9: STEP 6 — AI CREATES PERFORMANCE PLAN -->
+<div class="slide bg-dots" data-i="8">
+  <div class="glow" style="width:500px;height:500px;background:var(--amber);top:-100px;right:-100px"></div>
+  <div class="w">
+    <div class="pn" style="background:linear-gradient(135deg,var(--amber),var(--orange))">6</div>
+    <span class="tag t-am">Step 6 — Performance</span>
+    <h2>⚡ AI Builds the <span class="ga">Performance Test Plan</span></h2>
+    <p class="sub mb">AI creates project-specific load test scripts, identifies bottlenecks before they occur, and sets measurable SLA targets.</p>
+    <div class="g4 mt">
+      <div class="c tc"><span class="ic">📊</span><h3>Load Testing</h3><p>Gradual user ramp to validate response times under expected load.</p></div>
+      <div class="c tc"><span class="ic">💥</span><h3>Stress Testing</h3><p>Push beyond limits to find the breaking point and verify graceful degradation.</p></div>
+      <div class="c tc"><span class="ic">⚡</span><h3>Spike Testing</h3><p>Sudden traffic surge simulation — can the system recover within seconds?</p></div>
+      <div class="c tc"><span class="ic">⏱️</span><h3>Endurance Testing</h3><p>8+ hour sustained load to detect memory leaks and resource exhaustion.</p></div>
+    </div>
+    <div class="c mt w">
+      <h3>AI-Generated Deliverables</h3>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
+        <ul class="cl cl-am">
+          <li>Ready-to-run test scripts (Artillery/k6)</li>
+          <li>Project-specific workload simulation</li>
+          <li>Health check endpoint code</li>
+          <li>Memory leak detection scripts</li>
+        </ul>
+        <ul class="cl cl-am">
+          <li>Database index recommendations</li>
+          <li>Bottleneck detection decision tree</li>
+          <li>SLA acceptance criteria matrix</li>
+          <li>Remediation strategies for each failure type</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 10: COMPLETE DOCUMENT SUITE -->
+<div class="slide bg-dots" data-i="9">
+  <div class="glow" style="width:500px;height:500px;background:var(--teal);bottom:-100px;left:-100px"></div>
+  <div class="w tc">
+    <span class="tag t-te">Deliverables</span>
+    <h2>📚 AI-Generated <span class="gc">Document Suite</span></h2>
+    <p class="sub" style="margin:0 auto 18px">From a single codebase, AI produces a complete set of enterprise-grade engineering documents.</p>
+    <div class="g3 mt">
+      <div class="c" style="border-left:3px solid var(--blue)"><span class="ic">📋</span><h3>SRS</h3><p>Software Requirements Specification — requirements, user stories, acceptance criteria, NFRs.</p><div style="margin-top:8px;font-size:10.5px;color:var(--blue);font-weight:600">Step 1 → Requirements</div></div>
+      <div class="c" style="border-left:3px solid var(--purple)"><span class="ic">📝</span><h3>TDD</h3><p>Technical Design Document — architecture, DB design, API spec, security, scalability.</p><div style="margin-top:8px;font-size:10.5px;color:var(--purple);font-weight:600">Step 2 → Design</div></div>
+      <div class="c" style="border-left:3px solid var(--green)"><span class="ic">🧪</span><h3>Test Cases</h3><p>118+ test cases — functional, negative, edge, boundary, integration across all modules.</p><div style="margin-top:8px;font-size:10.5px;color:var(--green);font-weight:600">Step 4 → Testing</div></div>
+      <div class="c" style="border-left:3px solid var(--pink)"><span class="ic">🔄</span><h3>CIA Report</h3><p>Change Impact Analysis — affected files, risks, migration strategy, backward compatibility.</p><div style="margin-top:8px;font-size:10.5px;color:var(--pink);font-weight:600">Step 5 → Impact</div></div>
+      <div class="c" style="border-left:3px solid var(--amber)"><span class="ic">⚡</span><h3>Performance Plan</h3><p>Load/stress/spike/endurance plans with executable test scripts and acceptance criteria.</p><div style="margin-top:8px;font-size:10.5px;color:var(--amber);font-weight:600">Step 6 → Performance</div></div>
+      <div class="c" style="border-left:3px solid var(--cyan);border-style:dashed"><span class="ic">📊</span><h3>Coverage Report</h3><p>Code coverage analysis — untested modules, risk areas, recommendations, suggested test cases.</p><div style="margin-top:8px;font-size:10.5px;color:var(--cyan);font-weight:600">Step 7 → Quality</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 11: TIME SAVINGS -->
+<div class="slide bg-dots" data-i="10">
+  <div class="glow" style="width:500px;height:500px;background:var(--green);top:-100px;left:-100px"></div>
+  <div class="w tc">
+    <span class="tag t-gr">ROI</span>
+    <h2>⏱️ Time & Quality <span class="gc">Impact</span></h2>
+    <p class="sub" style="margin:0 auto 18px">Measurable improvements across every SDLC phase.</p>
+    <div class="w" style="overflow-x:auto">
+      <table class="tb" style="font-size:13px">
+        <thead><tr><th>Activity</th><th>Traditional</th><th>AI-Powered</th><th>Savings</th></tr></thead>
+        <tbody>
+          <tr><td>SRS Document</td><td style="color:var(--red)">2–3 weeks</td><td style="color:var(--green);font-weight:700">~20 minutes</td><td><span class="badge" style="background:rgba(52,211,153,.15);color:var(--green)">~98%</span></td></tr>
+          <tr><td>Technical Design Document</td><td style="color:var(--red)">1–2 weeks</td><td style="color:var(--green);font-weight:700">~15 minutes</td><td><span class="badge" style="background:rgba(52,211,153,.15);color:var(--green)">~97%</span></td></tr>
+          <tr><td>Test Case Design (118 cases)</td><td style="color:var(--red)">1–2 weeks</td><td style="color:var(--green);font-weight:700">~20 minutes</td><td><span class="badge" style="background:rgba(52,211,153,.15);color:var(--green)">~97%</span></td></tr>
+          <tr><td>Change Impact Analysis</td><td style="color:var(--red)">3–5 days</td><td style="color:var(--green);font-weight:700">~15 minutes</td><td><span class="badge" style="background:rgba(52,211,153,.15);color:var(--green)">~95%</span></td></tr>
+          <tr><td>Performance Test Plan + Scripts</td><td style="color:var(--red)">1 week</td><td style="color:var(--green);font-weight:700">~15 minutes</td><td><span class="badge" style="background:rgba(52,211,153,.15);color:var(--green)">~96%</span></td></tr>
+          <tr><td>Feature Development (per module)</td><td style="color:var(--amber)">2–3 days</td><td style="color:var(--green);font-weight:700">2–4 hours</td><td><span class="badge" style="background:rgba(52,211,153,.15);color:var(--green)">~80%</span></td></tr>
+          <tr style="background:rgba(52,211,153,.04)"><td><strong>Total SDLC Cycle</strong></td><td style="color:var(--red)"><strong>6–8 weeks</strong></td><td style="color:var(--green);font-weight:700"><strong>1–2 weeks</strong></td><td><span class="badge" style="background:rgba(52,211,153,.2);color:var(--green);font-size:12px"><strong>~80%</strong></span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 12: BEST PRACTICES -->
+<div class="slide bg-dots" data-i="11">
+  <div class="glow" style="width:500px;height:500px;background:var(--purple);bottom:-100px;right:-100px"></div>
+  <div class="w">
+    <span class="tag t-pu">Best Practices</span>
+    <h2>✅ Working Effectively <span class="gp">with AI</span></h2>
+    <p class="sub mb">AI is a powerful accelerator, but it works best when guided correctly.</p>
+    <div class="g2 mt">
+      <div class="c">
+        <h3 style="color:var(--green)">✅ DO</h3>
+        <ul class="cl cl-gr" style="margin-top:8px">
+          <li>Give AI clear, specific prompts with role context</li>
+          <li>Always review and validate AI-generated output</li>
+          <li>Provide project context (codebase, schema, stack)</li>
+          <li>Use AI output as a starting point, then refine</li>
+          <li>Let AI handle repetitive tasks (test cases, docs)</li>
+          <li>Iterate — ask AI to improve its own output</li>
+        </ul>
+      </div>
+      <div class="c">
+        <h3 style="color:var(--red)">❌ DON'T</h3>
+        <ul class="cl" style="margin-top:8px">
+          <li style="color:var(--red)">Blindly trust AI output without review</li>
+          <li style="color:var(--red)">Use generic prompts without context</li>
+          <li style="color:var(--red)">Skip human review for critical decisions</li>
+          <li style="color:var(--red)">Assume AI-generated code is production-ready</li>
+          <li style="color:var(--red)">Replace architecture thinking with AI</li>
+          <li style="color:var(--red)">Ignore domain expertise in favor of AI suggestions</li>
+        </ul>
+      </div>
+    </div>
+    <div class="c mt w tc ai-glow">
+      <p style="font-size:13.5px"><strong style="color:var(--purple)">Golden Rule:</strong> <em>"AI is your <strong>co-pilot</strong>, not your <strong>autopilot</strong>. Human judgment remains essential."</em></p>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 13: THANK YOU -->
+<div class="slide bg-dots" data-i="12">
+  <div class="glow" style="width:600px;height:600px;background:var(--cyan);top:-200px;right:-100px"></div>
+  <div class="glow" style="width:400px;height:400px;background:var(--purple);bottom:-100px;left:-80px"></div>
+  <div class="tc">
+    <div style="font-size:56px;margin-bottom:14px" class="fl">🤖</div>
+    <h1>AI + Human =<br><span class="gc">Better Software, Faster</span></h1>
+    <p class="sub" style="margin:0 auto 28px">AI-powered SDLC doesn't replace engineering discipline — it amplifies it. Plan smarter, document instantly, test comprehensively, ship confidently.</p>
+    <div class="g4" style="margin-top:20px">
+      <div class="c tc"><div class="cn" style="color:var(--blue)">6</div><p><strong>AI-Powered Steps</strong></p></div>
+      <div class="c tc"><div class="cn" style="color:var(--purple)">5+</div><p><strong>Documents Generated</strong></p></div>
+      <div class="c tc"><div class="cn" style="color:var(--green)">~80%</div><p><strong>Time Saved</strong></p></div>
+      <div class="c tc"><div class="cn" style="color:var(--amber)">∞</div><p><strong>Possibilities</strong></p></div>
+    </div>
+    <p style="margin-top:36px;font-size:12px;color:var(--dim)">AI-Powered Software Development Life Cycle — Engineering Best Practices</p>
+  </div>
+</div>
+
+</div>
+
+<div class="nav">
+  <button class="nb" id="pb" onclick="go(-1)">← Previous</button>
+  <div style="display:flex;flex-direction:column;align-items:center;gap:5px">
+    <div class="nd" id="ds"></div>
+    <span class="sc" id="ct">1 / 13</span>
+  </div>
+  <button class="nb" id="xb" onclick="go(1)">Next →</button>
+</div>
+
+<script>
+const S=document.querySelectorAll('.slide'),T=S.length;let C=0;
+const D=document.getElementById('ds'),CT=document.getElementById('ct');
+for(let i=0;i<T;i++){const d=document.createElement('div');d.className='dot'+(i===0?' a':'');d.onclick=()=>gTo(i);D.appendChild(d)}
+function gTo(n){if(n<0||n>=T)return;S[C].classList.remove('active');S[n].classList.add('active');C=n;document.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('a',i===C));CT.textContent=`${C+1} / ${T}`;document.getElementById('pb').disabled=C===0;document.getElementById('xb').disabled=C===T-1}
+function go(d){gTo(C+d)}
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();go(1)}if(e.key==='ArrowLeft')go(-1);if(e.key==='f')document.documentElement.requestFullscreen?.()});
+</script>
+</body>
+</html>
